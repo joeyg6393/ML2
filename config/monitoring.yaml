@@ -1,0 +1,193 @@
+# Performance Monitoring Configuration for CryptoML Trading System
+
+# Metrics collection settings
+collection:
+  interval_seconds: 60  # How often to collect system metrics
+  history_retention_hours: 168  # 1 week of history
+  max_entries_per_type: 1000  # Maximum entries to keep in memory
+
+# Alert threshold settings
+alert_thresholds:
+  system:
+    cpu_percent: 80.0          # Alert when CPU usage exceeds 80%
+    memory_percent: 85.0       # Alert when memory usage exceeds 85%
+    disk_usage_percent: 90.0   # Alert when disk usage exceeds 90%
+    load_average_5min: 4.0     # Alert when 5-min load average exceeds 4.0
+    
+  trading:
+    max_drawdown: -0.15        # Alert when drawdown exceeds 15%
+    daily_loss_limit: -0.10    # Alert when daily loss exceeds 10%
+    min_sharpe_ratio: 0.5      # Alert when Sharpe ratio falls below 0.5
+    api_latency_ms: 1000.0     # Alert when API latency exceeds 1000ms
+    consecutive_losses: 5      # Alert after 5 consecutive losing trades
+    position_concentration: 0.25  # Alert when single position > 25% of portfolio
+    
+  model:
+    min_accuracy: 0.55         # Alert when model accuracy falls below 55%
+    min_precision: 0.50        # Alert when precision falls below 50%
+    max_prediction_latency_ms: 500.0  # Alert when prediction takes > 500ms
+    max_memory_mb: 1024.0      # Alert when model uses > 1GB memory
+    min_f1_score: 0.50         # Alert when F1 score falls below 50%
+    staleness_hours: 24        # Alert when model hasn't been updated in 24h
+
+# Alert delivery settings
+alert_delivery:
+  enabled: true
+  
+  # Console logging (always enabled)
+  console:
+    enabled: true
+    min_level: "info"  # info, warning, error, critical
+    
+  # Email alerts (requires SMTP configuration)
+  email:
+    enabled: false
+    smtp_host: "smtp.gmail.com"
+    smtp_port: 587
+    username: ""  # Set via environment variable
+    password: ""  # Set via environment variable
+    from_email: "cryptoml@example.com"
+    to_emails: ["trader@example.com"]
+    min_level: "warning"
+    
+  # Slack alerts (requires webhook URL)
+  slack:
+    enabled: false
+    webhook_url: ""  # Set via environment variable
+    channel: "#trading-alerts"
+    username: "CryptoML Bot"
+    min_level: "warning"
+    
+  # Discord alerts (requires webhook URL)
+  discord:
+    enabled: false
+    webhook_url: ""  # Set via environment variable
+    min_level: "error"
+    
+  # Webhook alerts (custom HTTP endpoint)
+  webhook:
+    enabled: false
+    url: ""  # Set via environment variable
+    method: "POST"
+    headers:
+      "Content-Type": "application/json"
+      "Authorization": ""  # Set via environment variable
+    min_level: "error"
+    timeout_seconds: 10
+
+# Metrics export settings
+export:
+  enabled: true
+  
+  # Automatic periodic exports
+  auto_export:
+    enabled: false
+    interval_hours: 6
+    directory: "data/metrics_exports"
+    keep_files: 30  # Keep last 30 export files
+    
+  # Export formats
+  formats:
+    json: true
+    csv: true
+    
+# Dashboard settings for web interface
+dashboard:
+  enabled: true
+  
+  # Real-time updates via WebSocket
+  realtime:
+    enabled: true
+    update_interval_seconds: 5
+    
+  # Chart settings
+  charts:
+    system_metrics:
+      enabled: true
+      timespan_hours: 4
+      refresh_seconds: 30
+      
+    trading_metrics:
+      enabled: true
+      timespan_hours: 24
+      refresh_seconds: 60
+      
+    model_metrics:
+      enabled: true
+      timespan_hours: 12
+      refresh_seconds: 120
+
+# Performance optimization settings
+performance:
+  # Metrics aggregation for long-term storage
+  aggregation:
+    enabled: true
+    
+    # Aggregate older data to reduce storage
+    rules:
+      - age_hours: 24    # After 24 hours
+        interval_minutes: 5  # Keep every 5 minutes
+      - age_hours: 168   # After 1 week  
+        interval_minutes: 60  # Keep every hour
+      - age_hours: 720   # After 1 month
+        interval_minutes: 1440  # Keep daily averages
+        
+  # Memory management
+  memory:
+    max_entries_system: 1000
+    max_entries_trading: 1000  
+    max_entries_model: 1000
+    max_alerts: 1000
+    
+  # Background processing
+  threading:
+    enabled: true
+    worker_threads: 2
+
+# Development and testing settings
+development:
+  mock_data: false  # Use mock data when services unavailable
+  debug_logging: false  # Enable debug-level logging
+  test_alerts: false  # Generate test alerts for validation
+  
+  # Alert suppression during development
+  suppress_alerts:
+    enabled: false
+    duration_minutes: 60  # Suppress alerts for 60 minutes
+    
+# Maintenance settings
+maintenance:
+  # Database cleanup
+  cleanup:
+    enabled: true
+    run_interval_hours: 24
+    max_age_days: 30
+    
+  # Log rotation
+  log_rotation:
+    enabled: true
+    max_size_mb: 100
+    backup_count: 5
+
+# Integration settings
+integrations:
+  # Prometheus metrics export
+  prometheus:
+    enabled: false
+    port: 9090
+    endpoint: "/metrics"
+    
+  # InfluxDB time-series storage
+  influxdb:
+    enabled: false
+    host: "localhost"
+    port: 8086
+    database: "cryptoml_metrics"
+    username: ""
+    password: ""
+    
+  # Grafana dashboard
+  grafana:
+    enabled: false
+    url: "http://localhost:3000"
+    dashboard_uid: "cryptoml-dashboard"

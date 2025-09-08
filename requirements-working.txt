@@ -1,0 +1,77 @@
+# CryptoML Trading System - Working Requirements
+# These packages install successfully on Windows without compilation issues
+
+# Core Machine Learning (avoiding compilation issues)
+tensorflow
+lightgbm
+scikit-learn
+numpy
+pandas
+xgboost
+
+# Web Framework and Real-time Communication
+Flask
+Flask-SocketIO
+Flask-CORS
+Werkzeug
+
+# Database and ORM
+SQLAlchemy
+
+# HTTP Requests
+requests
+urllib3
+
+# Environment and Configuration
+python-dotenv
+PyYAML
+
+# Data Visualization
+matplotlib
+plotly
+seaborn
+
+# Async and WebSockets
+websockets
+
+# Development and Testing
+pytest
+pytest-asyncio
+
+# Logging and Monitoring
+psutil
+
+# Utilities and Helpers
+tqdm
+joblib
+python-dateutil
+pytz
+schedule
+
+# Security (avoiding compilation issues)
+bcrypt
+
+# Data Processing and Analysis
+scipy
+statsmodels
+
+# Web UI Components
+Jinja2
+MarkupSafe
+
+# HTTP and API utilities
+httpx
+aiohttp
+
+# Technical Analysis
+ta
+
+# Avoid these packages (compilation issues on Windows):
+# pmdarima - requires Cython compilation
+# cvxpy - requires complex C++ compilation  
+# prophet - requires Stan compilation
+# PyPortfolioOpt - depends on cvxpy
+# arch - can have compilation issues
+# cryptography - sometimes has compilation issues
+# memory-profiler - not essential
+# line-profiler - not essential

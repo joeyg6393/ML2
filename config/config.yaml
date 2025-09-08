@@ -1,0 +1,193 @@
+# CryptoML Configuration
+# Additional configuration settings that don't require environment variables
+
+# Trading pairs and market data
+trading_pairs:
+  - BTC-USD
+  - ETH-USD
+  - ADA-USD
+  - SOL-USD
+  - MATIC-USD
+
+# Technical indicators configuration
+technical_indicators:
+  sma_periods: [5, 10, 20, 50, 200]
+  ema_periods: [12, 26]
+  rsi_period: 14
+  macd_params:
+    fast: 12
+    slow: 26
+    signal: 9
+  bollinger_bands:
+    period: 20
+    std_dev: 2
+  stochastic:
+    k_period: 14
+    d_period: 3
+
+# ML Model hyperparameters
+model_hyperparameters:
+  lstm:
+    units: [50, 50]
+    dropout: 0.2
+    epochs: 100
+    batch_size: 32
+    learning_rate: 0.001
+    sequence_length: 60
+    
+  gru:
+    units: [50, 50]
+    dropout: 0.2
+    epochs: 100
+    batch_size: 32
+    learning_rate: 0.001
+    sequence_length: 60
+    
+  lightgbm:
+    num_leaves: 31
+    learning_rate: 0.05
+    feature_fraction: 0.9
+    bagging_fraction: 0.8
+    bagging_freq: 5
+    verbose: 0
+    n_estimators: 100
+
+# Ensemble voting strategies
+ensemble_strategies:
+  conservative:
+    min_agreement: 3  # All models must agree
+    weight_lstm: 0.4
+    weight_gru: 0.3
+    weight_lightgbm: 0.3
+    
+  moderate:
+    min_agreement: 2  # 2 out of 3 models must agree
+    weight_lstm: 0.4
+    weight_gru: 0.3
+    weight_lightgbm: 0.3
+    
+  aggressive:
+    min_agreement: 1  # Any model can trigger
+    weight_lstm: 0.4
+    weight_gru: 0.3
+    weight_lightgbm: 0.3
+
+# Feature engineering settings
+feature_engineering:
+  price_features:
+    - open
+    - high
+    - low
+    - close
+    - volume
+    - returns_1h
+    - returns_4h
+    - returns_1d
+    - returns_7d
+    
+  derived_features:
+    - volatility_1d
+    - volatility_7d
+    - volume_ratio
+    - price_momentum
+    - volume_momentum
+    
+  scaling:
+    method: "standard"  # standard, minmax, robust
+    feature_range: [0, 1]
+
+# Risk management rules
+risk_management:
+  position_sizing:
+    method: "kelly"  # fixed, kelly, volatility_adjusted
+    max_leverage: 1.0
+    
+  stop_loss:
+    type: "trailing"  # fixed, trailing, atr_based
+    atr_multiplier: 2.0
+    
+  take_profit:
+    risk_reward_ratio: 3.0
+    partial_profit_levels: [1.5, 2.0, 3.0]
+    partial_profit_percentages: [0.3, 0.3, 0.4]
+
+# Backtesting configuration
+backtesting:
+  start_date: "2020-01-01"
+  end_date: "2024-12-31"
+  initial_capital: 10000.0
+  transaction_costs:
+    maker_fee: 0.005  # 0.5%
+    taker_fee: 0.005  # 0.5%
+  slippage: 0.001  # 0.1%
+  
+  walk_forward:
+    train_periods: 252  # Trading days
+    test_periods: 63   # Trading days
+    step_size: 21      # Trading days
+
+# Data validation rules
+data_validation:
+  price_checks:
+    max_price_change_pct: 0.5  # 50% max change
+    min_volume_threshold: 1000
+    
+  outlier_detection:
+    method: "iqr"  # iqr, zscore
+    threshold: 3.0
+    
+  missing_data:
+    max_missing_pct: 0.05  # 5% max missing data
+    fill_method: "forward"  # forward, backward, interpolate
+
+# Logging configuration
+logging:
+  formatters:
+    detailed:
+      format: "%(asctime)s - %(name)s - %(levelname)s - %(filename)s:%(lineno)d - %(message)s"
+      datefmt: "%Y-%m-%d %H:%M:%S"
+    
+    simple:
+      format: "%(levelname)s: %(message)s"
+  
+  handlers:
+    console:
+      level: INFO
+      formatter: simple
+    
+    file:
+      level: DEBUG
+      formatter: detailed
+    
+    error_file:
+      level: ERROR
+      formatter: detailed
+
+# Web interface settings
+web_interface:
+  theme: "dark"
+  refresh_interval_seconds: 5
+  chart_settings:
+    default_timeframe: "1h"
+    available_timeframes: ["1m", "5m", "15m", "1h", "4h", "1d"]
+    indicators_enabled: true
+    
+  dashboard_widgets:
+    - portfolio_summary
+    - recent_trades
+    - model_performance
+    - market_overview
+    - risk_metrics
+
+# API rate limits and retry settings
+api_settings:
+  coinbase:
+    max_requests_per_second: 10
+    retry_attempts: 3
+    retry_delay_seconds: 1
+    timeout_seconds: 30
+    
+  external_apis:
+    news_api:
+      max_requests_per_day: 1000
+      timeout_seconds: 10

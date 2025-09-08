@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CryptoML{% endblock %}
+
+{% block content %}
+<!-- Portfolio Overview -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-wallet"></i> Portfolio Overview</h5>
+                <div>
+                    <button class="btn btn-success btn-sm" id="start-trading-btn" onclick="showTradingModal()">
+                        <i class="fas fa-play"></i> Start Trading
+                    </button>
+                    <button class="btn btn-danger btn-sm d-none" id="stop-trading-btn" onclick="stopTrading()">
+                        <i class="fas fa-stop"></i> Stop Trading
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h6 class="text-muted mb-1">Portfolio Value</h6>
+                            <h4 class="text-primary mb-0" id="portfolio-value">$10,000.00</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h6 class="text-muted mb-1">Daily P&L</h6>
+                            <h4 class="mb-0" id="daily-pnl">$0.00</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h6 class="text-muted mb-1">Unrealized P&L</h6>
+                            <h4 class="mb-0" id="unrealized-pnl">$0.00</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h6 class="text-muted mb-1">Active Positions</h6>
+                            <h4 class="text-info mb-0" id="positions-count">0</h4>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar" style="width: 0%" id="drawdown-bar"></div>
+                        </div>
+                        <small class="text-muted">Max Drawdown: <span id="max-drawdown">0.00%</span></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Market Overview -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-area"></i> Market Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="row" id="market-cards">
+                    {% for symbol in trading_pairs[:6] %}
+                    <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                        <div class="card border-0 bg-light market-card" data-symbol="{{ symbol }}">
+                            <div class="card-body text-center p-3">
+                                <h6 class="card-title mb-1">{{ symbol }}</h6>
+                                <div class="price mb-1" id="price-{{ symbol }}">$0.00</div>
+                                <small class="change" id="change-{{ symbol }}">0.00%</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Tabs -->
+<div class="row">
+    <div class="col-12">
+        <ul class="nav nav-tabs" id="main-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="charts-tab" data-bs-toggle="tab" data-bs-target="#charts" type="button">
+                    <i class="fas fa-chart-candlestick"></i> Charts
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="positions-tab" data-bs-toggle="tab" data-bs-target="#positions" type="button">
+                    <i class="fas fa-list"></i> Positions
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="models-tab" data-bs-toggle="tab" data-bs-target="#models" type="button">
+                    <i class="fas fa-brain"></i> Models
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="backtest-tab" data-bs-toggle="tab" data-bs-target="#backtest" type="button">
+                    <i class="fas fa-history"></i> Backtesting
+                </button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="main-tab-content">
+            <!-- Charts Tab -->
+            <div class="tab-pane fade show active" id="charts" role="tabpanel">
+                <div class="card mt-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Price Chart</h6>
+                        <div>
+                            <select class="form-select form-select-sm" id="chart-symbol" onchange="loadChart()">
+                                {% for symbol in trading_pairs %}
+                                <option value="{{ symbol }}">{{ symbol }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="price-chart" style="height: 500px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Positions Tab -->
+            <div class="tab-pane fade" id="positions" role="tabpanel">
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="mb-0">Current Positions</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="positions-table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Side</th>
+                                        <th>Size</th>
+                                        <th>Entry Price</th>
+                                        <th>Current Price</th>
+                                        <th>P&L</th>
+                                        <th>Entry Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">No active positions</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Models Tab -->
+            <div class="tab-pane fade" id="models" role="tabpanel">
+                <div class="card mt-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Model Training & Status</h6>
+                        <button class="btn btn-primary btn-sm" onclick="showTrainingModal()">
+                            <i class="fas fa-play"></i> Train Models
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="model-status">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin"></i> Loading model status...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Backtesting Tab -->
+            <div class="tab-pane fade" id="backtest" role="tabpanel">
+                <div class="card mt-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Backtesting Results</h6>
+                        <button class="btn btn-primary btn-sm" onclick="showBacktestModal()">
+                            <i class="fas fa-play"></i> Run Backtest
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="backtest-results">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin"></i> Loading backtest results...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Trading Start Modal -->
+<div class="modal fade" id="tradingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Start Trading</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="trading-form">
+                    <div class="mb-3">
+                        <label for="trading-mode" class="form-label">Trading Mode</label>
+                        <select class="form-select" id="trading-mode" required>
+                            <option value="paper">Paper Trading (Simulated)</option>
+                            <option value="live">Live Trading (Real Money)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="initial-capital" class="form-label">Initial Capital</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="initial-capital" value="10000" min="100" required>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning" id="live-trading-warning" style="display: none;">
+                        <strong>Warning:</strong> Live trading mode will execute real trades with real money!
+                        Make sure you understand the risks involved.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="startTrading()">Start Trading</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Model Training Modal -->
+<div class="modal fade" id="trainingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Train Models</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="training-form">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="training-symbol" class="form-label">Symbol</label>
+                                <select class="form-select" id="training-symbol" required>
+                                    {% for symbol in trading_pairs %}
+                                    <option value="{{ symbol }}">{{ symbol }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="training-models" class="form-label">Models</label>
+                                <div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="lightgbm" id="model-lightgbm" checked>
+                                        <label class="form-check-label" for="model-lightgbm">LightGBM</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="lstm" id="model-lstm" checked>
+                                        <label class="form-check-label" for="model-lstm">LSTM</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="gru" id="model-gru" checked>
+                                        <label class="form-check-label" for="model-gru">GRU</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="training-start-date" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="training-start-date" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="training-end-date" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="training-end-date" required>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="startTraining()">Start Training</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Backtest Modal -->
+<div class="modal fade" id="backtestModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Run Backtest</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="backtest-form">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="backtest-symbol" class="form-label">Symbol</label>
+                                <select class="form-select" id="backtest-symbol" required>
+                                    {% for symbol in trading_pairs %}
+                                    <option value="{{ symbol }}">{{ symbol }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="backtest-capital" class="form-label">Initial Capital</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="backtest-capital" value="10000" min="1000" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="backtest-start-date" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="backtest-start-date" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="backtest-end-date" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="backtest-end-date" required>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="startBacktest()">Run Backtest</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

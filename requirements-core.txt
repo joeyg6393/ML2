@@ -1,0 +1,36 @@
+# CryptoML Trading System - Core Requirements Only
+# Essential packages needed to run the basic system
+
+# Core Machine Learning
+tensorflow
+lightgbm
+scikit-learn
+numpy
+pandas
+xgboost
+
+# Web Framework
+Flask
+Flask-SocketIO
+requests
+
+# Database
+SQLAlchemy
+
+# Configuration
+python-dotenv
+PyYAML
+
+# Data Visualization
+matplotlib
+plotly
+
+# Development
+pytest
+
+# Utilities
+tqdm
+python-dateutil
+
+# Technical Analysis
+ta

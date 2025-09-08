@@ -1,0 +1,104 @@
+# Core Machine Learning Libraries
+tensorflow
+lightgbm
+scikit-learn
+numpy
+pandas
+
+# Technical Analysis and Financial Data
+ta
+yfinance
+mplfinance
+
+# Web Framework and Real-time Communication
+Flask
+Flask-SocketIO
+Flask-CORS
+Flask-Limiter
+Werkzeug
+
+# Database and ORM
+SQLAlchemy
+alembic
+
+# Coinbase API and HTTP Requests
+coinbase-advanced-py
+requests
+urllib3
+
+# Environment and Configuration
+python-dotenv
+PyYAML
+configparser
+
+# Data Visualization and Plotting
+matplotlib
+plotly
+seaborn
+dash
+dash-bootstrap-components
+
+# Async and Scheduling
+APScheduler
+asyncio-mqtt
+websockets
+
+# Development and Testing
+pytest
+pytest-cov
+pytest-asyncio
+black
+flake8
+mypy
+
+# Logging and Monitoring
+loguru
+prometheus-client
+psutil
+
+# Utilities and Helpers
+tqdm
+joblib
+python-dateutil
+pytz
+schedule
+
+# Security and Encryption
+cryptography
+bcrypt
+
+# Data Processing and Analysis
+scipy
+statsmodels
+arch
+
+# Optional: GPU Support (uncomment if using GPU)
+# tensorflow-gpu
+
+# Optional: Advanced ML Libraries
+xgboost
+# catboost  # Commented out - requires Rust compilation on Windows
+
+# Web UI Components
+Jinja2
+MarkupSafe
+
+# HTTP and API utilities
+httpx
+aiohttp
+
+# Time series analysis
+prophet
+pmdarima
+
+# Risk management and portfolio optimization
+cvxpy
+PyPortfolioOpt
+
+# Market data and news sentiment
+newsapi-python
+textblob
+
+# Performance and profiling
+memory-profiler
+line-profiler
